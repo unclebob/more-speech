@@ -1,6 +1,5 @@
 (ns more-speech.types.tab
-  (:require [clojure.spec.alpha :as s])
-  (:import (javax.swing JTree)))
+  (:require [clojure.spec.alpha :as s]))
 
 (s/def ::id number?)
 (s/def ::name string?)
@@ -17,7 +16,7 @@
 (s/def ::tab (s/keys :req-un [::name ::selected ::blocked]))
 (s/def ::tabs-list (s/coll-of ::tab))
 
-(s/def ::tab-tree-map (s/map-of string? #(instance? JTree %)))
+(s/def ::tab-tree-map (s/map-of string? any?))
 
 ;The control structure for a search.  Contains the target regex,
 ;the index of the result being displayed, and the list of event ids matched.

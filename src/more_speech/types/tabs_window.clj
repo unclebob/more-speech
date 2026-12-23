@@ -1,6 +1,5 @@
 (ns more-speech.types.tabs-window
-  (:require [clojure.spec.alpha :as s])
-  (:import (javax.swing JList)))
+  (:require [clojure.spec.alpha :as s]))
 
 (s/def ::id number?)
 (s/def ::tab-name string?)
@@ -8,7 +7,7 @@
                     (s/or :id ::id
                           :match string?)))
 (s/def ::blocked (s/coll-of ::id))
-(s/def ::selected-listbox #(instance? JList %))
+(s/def ::selected-listbox any?)
 (s/def ::tab-data (s/keys :opt-un [::selected
                                    ::selected-listbox
                                    ::blocked]))

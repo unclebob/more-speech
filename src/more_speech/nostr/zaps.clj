@@ -16,13 +16,13 @@
     [more-speech.nostr.relays :as relays]
     [more-speech.nostr.util :as util]
     [more-speech.relay :as relay]
+    [more-speech.ui.dialogs :as dialogs]
     [more-speech.ui.formatter-util :as formatter-util]
     [more-speech.ui.formatters :as formatters]
     [more-speech.util.fortune-messages :as fortune]
     [more-speech.websocket-relay :as ws-relay]
     [org.bovinegenius.exploding-fish :as uri]
     )
-  (:use (seesaw [core]))
   (:import (ecdhJava SECP256K1)
            (java.net URLEncoder)))
 
@@ -117,23 +117,9 @@
      request)))
 
 (defn- ask-for-zap []
-  (let [zap-dialog
-        (dialog :content
-                (flow-panel
-                  :items ["Amount in sats"
-                          (text :id :amount
-                                :text "21"
-                                :columns 7)
-                          "Comment:"
-                          (text :id :comment
-                                :text "Zap!"
-                                :columns 20)])
-                :option-type :ok-cancel
-                :success-fn (fn [p]
-                              [(* 1000 (Integer/parseInt (text (select (to-root p) [:#amount]))))
-                               (text (select (to-root p) [:#comment]))])
-                :cancel-fn (fn [_p] nil))]
-    (show! (pack! zap-dialog))))
+  (dialogs/dialog {:title "Zap"
+                   :fields [{:id :amount :label "Amount in sats" :value "21"}
+                            {:id :comment :label "Comment:" :value "Zap!"}]}))
 
 (defn open-wallet [lnurl]
   (let [ln-response (client/get lnurl)
@@ -179,12 +165,12 @@
       (when (not= "cancel" (.getMessage e))
         (log-pr 2 'zap-author (.getMessage e))
         (when-not (:auto-zap? zap-descriptor)
-          (alert (str "Cannot zap. " (.getMessage e))))))))
+          (dialogs/alert (str "Cannot zap. " (.getMessage e))))))))
 
 (defn zap-by-invoice [zap-descriptor]
   (when-let [invoice (get-zap-invoice zap-descriptor)]
     (util/copy-to-clipboard invoice)
-    (alert (str "Invoice is copied to clipboard.\n"
+    (dialogs/alert (str "Invoice is copied to clipboard.\n"
                 "Paste it into your wallet and Zap!\n\n"
                 (formatter-util/abbreviate invoice 20)
                 (subs invoice (- (count invoice) 5))))))
@@ -260,11 +246,11 @@
                   message (get error "message")]
               (log-pr 2 'zap-wallet-connect 'response-error response)
               (when-not (:auto-zap? zap-descriptor)
-                (alert (str "Zap failed: " code " " message)))))
+                (dialogs/alert (str "Zap failed: " code " " message)))))
           (do
             (log-pr 2 'zap-wallet-connect 'invalid-result-type response)
             (when-not (:auto-zap? zap-descriptor)
-              (alert (str "Questionable response from wallet:" relay-url)))))))))
+              (dialogs/alert (str "Questionable response from wallet:" relay-url)))))))))
 
 (defn send-request-and-handle-response [zap-descriptor wallet-connection relay]
   (let [{:keys [wc relay-url event-chan wc-pubkey-hex]} wallet-connection]
@@ -323,13 +309,15 @@
       :else
       (do (log-pr 1 'zap-by-wallet-connect 'unknown-result relay-url info-event)
           (when-not (:auto-zap? zap-descriptor)
-            (alert (str "Zap failed.  No info-event from: " relay-url)))
+            (dialogs/alert (str "Zap failed.  No info-event from: " relay-url)))
           (relay/close open-relay)))))
 
 (defn zap-author [event _e]
   (try
-    (let [[amount comment :as answer] (ask-for-zap)
-          _ (when (nil? answer) (throw (Exception. "cancel")))
+    (let [result (ask-for-zap)
+          _ (when (nil? result) (throw (Exception. "cancel")))
+          amount (* 1000 (Integer/parseInt (:amount result)))
+          comment (:comment result)
           zap-descriptor (assoc event :zap-amount amount :zap-comment comment)]
       (if (some? (get-mem [:keys :wallet-connect]))
         (zap-by-wallet-connect zap-descriptor)
