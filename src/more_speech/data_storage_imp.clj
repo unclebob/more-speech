@@ -12,8 +12,8 @@
     [more-speech.nostr.event-dispatcher :as handlers]
     [more-speech.nostr.relays :as relays]
     [more-speech.nostr.util :as util]
+    [more-speech.tabs-defaults :as tabs]
     [more-speech.ui.formatter-util :as fu]
-    [more-speech.ui.swing.tabs :as tabs]
     [more-speech.user-configuration :as user-configuration]
     [more-speech.util.files :refer :all]
     [xtdb.api :as xt])

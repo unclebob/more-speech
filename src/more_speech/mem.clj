@@ -10,11 +10,7 @@
             [more-speech.types.user-configuration :as user-configuration-type]
             [more-speech.types.user-window :as user-window-type]
             [more-speech.types.zaps :as zaps-type]
-            )
-  (:import
-    ;(clojure.core.async.impl.channels ManyToManyChannel)
-    (javax.swing JFrame)
-    (javax.swing.tree DefaultMutableTreeNode)))
+            ))
 
 
 
@@ -41,7 +37,7 @@
 (s/def ::keys ::profile-type/profile)
 (s/def ::request-hours-ago int?)                            ;command line argument
 (s/def ::websocket-backlog int?)                            ;number of unprocessed events
-(s/def ::frame #(instance? JFrame %))                       ;The main frame
+(s/def ::frame any?)                                        ;The main frame
 (s/def ::selected-event ::id)                               ;The id of the currently selected event
 (s/def ::selected-tab ::tab-index)                          ;index of the selected tab within :tabs-list
 (s/def ::send-chan some?) ;#(= ManyToManyChannel (type %)))
@@ -52,14 +48,14 @@
 
 
 ;map, by id, of all displayed nodes in the tabs.
-(s/def ::node-map (s/map-of ::id (s/coll-of #(instance? DefaultMutableTreeNode %))))
+(s/def ::node-map (s/map-of ::id (s/coll-of any?)))
 
 ;map, by id -- so far unseen -- holding a collection of all known events that reference that id -- i.e. the orphans.
 (s/def ::orphaned-replies (s/map-of ::id (s/coll-of ::id)))
 
 (s/def ::article-window-event-id ::id)                      ;id of article in the article window.
 (s/def ::refresh-main-window boolean?)                      ;when true, main window refreshes once.
-(s/def ::relay-manager-frame #(instance? JFrame %))         ;the frame if the relay manager is up.
+(s/def ::relay-manager-frame any?)                          ;the frame if the relay manager is up.
 
 ;The event handler decoupled through an interface.
 ;should be #(instance? more-speech.nostr.event-dispatcher/event-handler %)

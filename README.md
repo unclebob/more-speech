@@ -16,7 +16,7 @@ write tests for the code you write, and follow the conventions I've started here
 ### Environment
  * **Language:** Clojure
  * **Builder:** Leiningen
- * **GUI:** [SeeSaw](https://github.com/clj-commons/seesaw/wiki)
+ * **GUI:** [cljfx](https://github.com/cljfx/cljfx) (JavaFX)
  * **Tester:** [speclj](https://github.com/slagyr/speclj)
 
 ### How to run
@@ -29,7 +29,26 @@ sudo apt install clojure leiningen openjdk-17-jdk
 git clone https://github.com/unclebob/more-speech
 cd more-speech
 
-lein run project.clj
+# Run
+lein run
+
+# Run in test mode
+lein run test
+```
+
+The UI is implemented with [cljfx](https://github.com/cljfx/cljfx)/JavaFX;
+the sources live in `src/more_speech/ui/cljfx/`.
+
+### Testing
+
+Run unit tests:
+```
+lein spec
+```
+
+Run e2e tests (headless tests of the cljfx UI):
+```
+lein spec spec/more_speech/e2e/
 ```
 
 ### For more

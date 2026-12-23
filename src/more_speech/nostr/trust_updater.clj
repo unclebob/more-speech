@@ -7,9 +7,9 @@
     [more-speech.mem :refer :all]
     [more-speech.nostr.event-composers :as composers]
     [more-speech.nostr.util :as util]
+    [more-speech.ui.dialogs :as dialogs]
     [more-speech.ui.formatter-util :as f-util]
-    [more-speech.ui.formatters :as formatters])
-  (:use [seesaw.core]))
+    [more-speech.ui.formatters :as formatters]))
 
 (defn untrust [his-pubkey]
   (let [my-pubkey (get-mem :pubkey)
@@ -43,9 +43,9 @@
 
 (defn ask-for-petname [pubkey]
   (loop [profile (gateway/get-profile (get-db) pubkey)]
-    (let [petname (input "Name this author"
-                         :value (:name profile)
-                         :title (str "Entrust " (f-util/abbreviate (util/hexify pubkey) 10)))]
+    (let [petname (dialogs/input "Name this author"
+                                 :value (:name profile)
+                                 :title (str "Entrust " (f-util/abbreviate (util/hexify pubkey) 10)))]
       (cond
         (nil? petname)
         nil
@@ -54,17 +54,17 @@
         petname
 
         :else
-        (do (alert (str "Invalid pet-name: " petname))
+        (do (dialogs/alert (str "Invalid pet-name: " petname))
             (recur profile))))))
 
 (defn verify-untrust [id]
   (let [untrusted-name (formatters/format-user-id id)
-        question (dialog :content
-                         (str "Are you sure you want to untrust " untrusted-name
-                              "\nID: " (util/hexify id)
-                              "\n" (bech32/encode "npub" id))
-                         :option-type :ok-cancel)]
-    (show! (pack! question))))
+        question (str "Are you sure you want to untrust " untrusted-name
+                      "\nID: " (util/hexify id)
+                      "\n" (bech32/encode "npub" id))]
+    (if (dialogs/confirm question)
+      :success
+      :cancel)))
 
 (defn trust-this-author [id]
   (let [petname (ask-for-petname id)]

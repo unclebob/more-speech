@@ -95,18 +95,9 @@
         [root _ _] (get-references event)]
     (if (some? root) root id)))
 
-(defn update-event-history [item]
-  (update-mem :event-history conj item))
-
-(defn select-event [tab-index id]
-  (set-mem :selected-tab tab-index)
-  (if-not (get-mem :backing-up)
-    (do
-      (gateway/update-event-as-read (get-db) id)
-      (update-event-history [tab-index id])
-      (set-mem :selected-event id)
-      (set-mem :back-count 0)
-      )
-    (do
-      (set-mem :selected-event id)
-      (set-mem :backing-up false))))
+(defn mark-event-read
+  "Mark an event as read in the DB. Navigation state (history, back-count,
+   selected-event) is handled exclusively by more-speech.ui.cljfx.state —
+   this function ONLY does the DB read-marking."
+  [id]
+  (gateway/update-event-as-read (get-db) id))

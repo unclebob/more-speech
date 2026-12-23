@@ -11,9 +11,8 @@
             [more-speech.migrator :as migrator]
             [more-speech.nostr.main :as main]
             [more-speech.nostr.util :as util]
-            [more-speech.ui.formatter-util :as formatter-util]
-            [more-speech.ui.swing.main-window :as swing])
-  (:use (seesaw [core])))
+            [more-speech.ui.cljfx.main-window :as main-window]
+            [more-speech.ui.formatter-util :as formatter-util]))
 
 (def send-chan (async/chan))
 
@@ -44,7 +43,7 @@
     (log-pr 2 'main 'loading-configuration)
     (ds-imp/load-configuration)
     (log-pr 2 'main 'setting-up-gui)
-    (let [handler (swing/setup-main-window)]
+    (let [handler (main-window/setup-main-window)]
       (log-pr 2 'main 'main-window-setup-complete)
       (set-mem :send-chan send-chan)
       (set-mem :event-handler handler)
@@ -62,11 +61,5 @@
         (log-pr 2 'starting-exit-process)
         (ds-imp/write-configuration)
         (if (= exit-condition :relaunch)
-          (do
-            (invoke-now (.dispose (get-mem :frame)))
-            (recur args)
-            )
+          (recur args)
           (System/exit 1))))))
-
-
-

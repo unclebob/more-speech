@@ -1,7 +1,7 @@
 (ns more-speech.nostr.tab-searcher-spec
   (:require [more-speech.db.gateway :as gateway]
             [more-speech.mem :refer :all]
-            [more-speech.nostr.tab-searcher :refer :all]
+            [more-speech.nostr.search-matcher :refer [match-target]]
             [more-speech.nostr.util :as util]
             [more-speech.spec-util :refer :all]
             [speclj.core :refer :all]))
